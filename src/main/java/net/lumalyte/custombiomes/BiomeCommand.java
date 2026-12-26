@@ -196,7 +196,7 @@ public class BiomeCommand implements CommandExecutor, TabCompleter {
                     for (int cz = 0; cz < 16; cz += 4) {
                         for (int cy = world.getMinHeight(); cy < world.getMaxHeight(); cy += 4) {
                             nmsChunk.getSection(nmsChunk.getSectionIndex(cy))
-                                    .setNoiseBiome(cx / 4, (cy / 4) & 3, cz / 4, biomeHolder);
+                                    .setBiome(cx / 4, (cy / 4) & 3, cz / 4, biomeHolder);
                         }
                     }
                 }
