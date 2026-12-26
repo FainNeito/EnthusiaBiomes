@@ -37,7 +37,6 @@ public class EnthusiaBiomesPlugin extends JavaPlugin {
         if (getConfig().getBoolean("settings.auto_register", true)) {
             try {
                 biomeHandler.registerAllBiomes();
-                getLogger().info("Custom biomes registered successfully!");
                 getLogger().info("Use /setbiome <biome_id> to apply biomes to chunks");
             } catch (Exception e) {
                 getLogger().severe("Failed to register custom biomes!");

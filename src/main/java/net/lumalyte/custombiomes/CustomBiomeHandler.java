@@ -13,7 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ReloadableServerRegistries;
+import net.minecraft.core.RegistrationInfo;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.biome.*;
@@ -89,8 +89,13 @@ public class CustomBiomeHandler {
                 }
             }
 
-            logger.info("Successfully registered " + successCount + " / " +
-                       this.biomeRegistry.size() + " custom biomes to Minecraft");
+            int total = this.biomeRegistry.size();
+            String count = successCount + " / " + total + " custom biomes";
+            if (successCount == total) {
+                logger.info("Successfully registered " + count + " to Minecraft");
+            } else {
+                logger.warning("Incomplete biome registration: " + count + " available");
+            }
 
         } catch (Exception e) {
             logger.severe("Failed to register custom biomes: " + e.getMessage());
@@ -118,11 +123,7 @@ public class CustomBiomeHandler {
 
         Biome forestBiome = forestBiomeHolder.value();
 
-        // Get default registration info
-        var defaultRegInfoField = new ReflectionHelper.FieldHelper(
-            ReloadableServerRegistries.class, "DEFAULT_REGISTRATION_INFO", "b"
-        );
-        Object regInfo = defaultRegInfoField.field.get(null);
+        RegistrationInfo regInfo = RegistrationInfo.BUILT_IN;
 
         // Create resource key for this biome using configured namespace
         String namespace = biomeRegistry.getNamespace();
@@ -144,15 +145,9 @@ public class CustomBiomeHandler {
         // Set precipitation
         newBiomeBuilder.hasPrecipitation(biomeData.getRainfall() > 0.0f);
 
-        // Get mob settings from forest biome using reflection
-        var biomeSettingMobsField = new ReflectionHelper.FieldHelper(Biome.class, "mobSettings", "k");
-        MobSpawnSettings biomeSettingMobs = (MobSpawnSettings) biomeSettingMobsField.field.get(forestBiome);
-        newBiomeBuilder.mobSpawnSettings(biomeSettingMobs);
-
-        // Get generation settings from forest biome using reflection
-        var biomeSettingGenField = new ReflectionHelper.FieldHelper(Biome.class, "generationSettings", "j");
-        BiomeGenerationSettings biomeSettingGen = (BiomeGenerationSettings) biomeSettingGenField.field.get(forestBiome);
-        newBiomeBuilder.generationSettings(biomeSettingGen);
+        newBiomeBuilder.mobSpawnSettings(forestBiome.getAttributes().applyModifier(
+            EnvironmentAttributes.NATURAL_MOB_SPAWNS, MobSpawnSettings.EMPTY));
+        newBiomeBuilder.generationSettings(forestBiome.getGenerationSettings());
 
         // Set temperature and rainfall
         newBiomeBuilder.temperature(biomeData.getTemperature());
@@ -186,11 +181,11 @@ public class CustomBiomeHandler {
         int defaultSkyColor = 0x78A7FF;
 
         newBiomeBuilder.setAttribute(EnvironmentAttributes.FOG_COLOR,
-            biomeData.parseColor(biomeData.getFogColor(), defaultFogColor));
+            net.minecraft.util.ARGB.vector3fFromRGB24(biomeData.parseColor(biomeData.getFogColor(), defaultFogColor)));
         newBiomeBuilder.setAttribute(EnvironmentAttributes.WATER_FOG_COLOR,
-            biomeData.parseColor(biomeData.getWaterFogColor(), defaultWaterFogColor));
+            net.minecraft.util.ARGB.vector3fFromRGB24(biomeData.parseColor(biomeData.getWaterFogColor(), defaultWaterFogColor)));
         newBiomeBuilder.setAttribute(EnvironmentAttributes.SKY_COLOR,
-            biomeData.parseColor(biomeData.getSkyColor(), defaultSkyColor));
+            net.minecraft.util.ARGB.vector3fFromRGB24(biomeData.parseColor(biomeData.getSkyColor(), defaultSkyColor)));
 
         Biome biome = newBiomeBuilder.build();
 

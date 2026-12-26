@@ -1,7 +1,7 @@
 name: EnthusiaBiomes
 version: ${version}
 main: net.lumalyte.custombiomes.EnthusiaBiomesPlugin
-api-version: '26.2'
+api-version: '26.4'
 load: STARTUP
 author: Enthusia Network
 description: Create unlimited custom biomes with configurable colors via YAML
