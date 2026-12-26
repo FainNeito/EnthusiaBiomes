@@ -89,8 +89,13 @@ public class CustomBiomeHandler {
                 }
             }
 
-            logger.info("Successfully registered " + successCount + " / " +
-                       this.biomeRegistry.size() + " custom biomes to Minecraft");
+            int total = this.biomeRegistry.size();
+            String count = successCount + " / " + total + " custom biomes";
+            if (successCount == total) {
+                logger.info("Successfully registered " + count + " to Minecraft");
+            } else {
+                logger.warning("Incomplete biome registration: " + count + " available");
+            }
 
         } catch (Exception e) {
             logger.severe("Failed to register custom biomes: " + e.getMessage());
